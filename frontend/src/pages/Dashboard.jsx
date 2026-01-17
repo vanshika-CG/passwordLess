@@ -3,9 +3,7 @@ import React from 'react';
 const Dashboard = ({ user, handleLogout }) => {
     return (
         <div className="container" style={{ display: 'block', paddingTop: '100px' }}>
-            <button onClick={handleLogout} className="logout-btn-nav">
-                Logout
-            </button>
+           
 
             <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
                 <div style={{ marginBottom: '60px' }}>
@@ -28,13 +26,9 @@ const Dashboard = ({ user, handleLogout }) => {
                     </div>
                 </div>
 
-                <div className="dash-card" style={{ marginTop: '30px', background: 'white', color: 'black' }}>
-                    <div className="dash-label" style={{ color: '#666' }}>System Announcement</div>
-                    <div className="dash-value" style={{ fontSize: '1.2rem', marginTop: '10px' }}>
-                        The Monochrome UI upgrade has been successfully deployed.
-                        Your session is secure and synchronized across all instances.
-                    </div>
-                </div>
+                 <button onClick={handleLogout} className="logout-btn-nav">
+                Logout
+            </button>
             </div>
         </div>
     );

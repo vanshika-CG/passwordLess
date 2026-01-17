@@ -120,7 +120,7 @@ exports.verifyLoginOTP = async (req, res) => {
         const user = await User.findOne({ mobile });
 
         // Generate JWT
-        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1d' });
+        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '30d' });
 
         // Delete OTP record
         await OTP.deleteOne({ mobile });

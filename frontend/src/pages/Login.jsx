@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import useMsg91Widget from '../hooks/useMsg91Widget';
 import { checkMobile } from '../api';
+import useMsg91Widget from '../hooks/useMsg91Widget';
 
 const Login = () => {
     const [mobile, setMobile] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
-
     const { sendOtp } = useMsg91Widget();
 
     const handleSubmit = async (e) => {
@@ -22,23 +21,25 @@ const Login = () => {
         setError('');
 
         try {
-            // Pre-check mobile number
-            await checkMobile({ mobile, type: 'login' });
-
-            const data = await sendOtp(mobile);
-            const reqId = data.message;
-
-            navigate('/verify-otp', {
-                state: {
-                    mobile,
-                    type: 'login',
-                    reqId
+            // Step 1: Check if mobile number exists
+            try {
+                await checkMobile({ mobile, type: 'login' });
+                
+                // Step 2a: User exists -> Send OTP and go to Verify
+                const data = await sendOtp(mobile);
+                navigate('/verify-otp', {
+                    state: { mobile, type: 'login', reqId: data.message }
+                });
+            } catch (err) {
+                // Step 2b: User does NOT exist (404 from checkMobile) -> Redirect to Register
+                if (err.response?.status === 404) {
+                    navigate('/register', { state: { mobile } });
+                } else {
+                    throw err;
                 }
-            });
+            }
         } catch (err) {
-            console.error('Login error:', err);
-            const msg = err.response?.data?.message || 'Failed to send OTP. Please check the number.';
-            setError(msg);
+            setError(err.response?.data?.message || 'Something went wrong');
         } finally {
             setLoading(false);
         }
@@ -47,9 +48,8 @@ const Login = () => {
     return (
         <div className="container">
             <div className="card">
-                <h1>Login</h1>
-                <p className="subtitle">Welcome back! Please enter your mobile number</p>
-
+                <h1>Welcome</h1>
+                <p className="subtitle">Enter your mobile number to continue</p>
                 <form onSubmit={handleSubmit}>
                     <div className="form-group">
                         <label>Mobile Number</label>
@@ -61,17 +61,10 @@ const Login = () => {
                             required
                         />
                     </div>
-
                     {error && <div className="error-msg">{error}</div>}
-
                     <button type="submit" disabled={loading}>
-                        {loading ? <span className="loading-dots">Sending OTP</span> : 'Send OTP'}
+                        {loading ? 'Processing...' : 'Continue'}
                     </button>
-
-                    <div className="link-text">
-                        Don't have an account?
-                        <Link to="/register">Register</Link>
-                    </div>
                 </form>
             </div>
         </div>
